@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Base Airdrop Checker</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.6.2/dist/ethers.umd.min.js"></script>
+</head>
+<body style="background:#0b0f1a;color:white;font-family:sans-serif;text-align:center;padding:40px;">
+
+<h1>Base Airdrop Checker</h1>
+
+<input id="wallet" type="text" placeholder="Enter wallet address" />
+<button onclick="checkWallet()">Check Eligibility</button>
+
+<h2 id="result"></h2>
+
+<script>
+const contractAddress = "PASTE_YOUR_DEPLOYED_CONTRACT_HERE";
+const abi = [
+  "function checkEligibility(address _wallet) view returns (tuple(bool eligible, uint256 baseAmount, uint256 builderBonus, uint256 totalClaimable, bool claimed))",
+  "function claim() external"
+];
+
+async function checkWallet() {
+  const wallet = document.getElementById('wallet').value;
+  if (!wallet) return;
+
+  const provider = new ethers.BrowserProvider(window.ethereum);
+  const contract = new ethers.Contract(contractAddress, abi, provider);
+
+  const eligibility = await contract.checkEligibility(wallet);
+
+  if (eligibility.eligible) {
+    document.getElementById('result').innerHTML = `
+      Eligible!<br>
+      Base Allocation: ${eligibility.baseAmount}<br>
+      Builder Bonus: ${eligibility.builderBonus}<br>
+      Total Claimable: ${eligibility.totalClaimable}<br>
+      Already Claimed: ${eligibility.claimed}
+    `;
+  } else {
+    document.getElementById('result').innerHTML = `Not eligible for airdrop.`;
+  }
+}
+</script>
+</body>
+</html>
